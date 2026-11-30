@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+/* Field-notebook look: warm paper, ink, one vermilion accent. */
+@theme {
+  --color-paper: #f4efe4;
+  --color-card: #fbf8f1;
+  --color-ink: #1d1b16;
+  --color-muted: #6b6456;
+  --color-rule: #d6ccb8;
+  --color-accent: #c8401d;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+
+body { background: var(--color-paper); color: var(--color-ink); }
+h1, h2, h3 { font-family: var(--font-serif); }
+
+@layer components {
+  .field { @apply w-full border-b border-rule bg-transparent py-2 outline-none focus:border-accent; }
+  .btn { @apply border border-ink px-4 py-2 text-sm font-medium hover:bg-ink hover:text-paper disabled:opacity-40; }
+  .btn-accent { @apply border-accent bg-accent text-card; }
+  .link { @apply text-sm text-muted underline underline-offset-4 hover:text-accent disabled:opacity-30; }
+  .label { @apply block text-sm text-muted; }
+}
+
+.pin {
+  display: grid; place-items: center; border-radius: 999px;
+  background: var(--color-accent); color: var(--color-card);
+  font: 600 13px/1 system-ui; border: 2px solid var(--color-card);
+}
