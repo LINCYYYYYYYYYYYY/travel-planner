@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import "leaflet/dist/leaflet.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Travel Planner",
-  description: "Plan trips day by day, with a map, weather and budget.",
+  title: "Yatra, plan your India trip",
+  description: "Tell us where you want to go. Get trains, buses, stays, places and rupee costs in one plan.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body>
-        <main className="mx-auto max-w-5xl px-5 py-10">{children}</main>
+      <body className="min-h-screen">
+        <div className="toran" aria-hidden />
+        <main className="mx-auto max-w-3xl px-5 pb-40 pt-8">{children}</main>
       </body>
     </html>
   );
