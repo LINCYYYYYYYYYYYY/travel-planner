@@ -1,41 +1,34 @@
 import os
-from collections.abc import Callable, Iterator
+from pathlib import Path
 
 os.environ["DATABASE_URL"] = "sqlite://"
-os.environ["JWT_SECRET"] = "test-secret-that-is-at-least-32-characters"
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
 
-from app.db import Base, get_db
+from app import db
+from app.config import settings
+from app.db import Base
 from app.main import app
+from app.services import ai, cache
 
 
-@pytest.fixture
-def client() -> Iterator[TestClient]:
-    engine = create_engine(
-        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
-    )
+@pytest.fixture(autouse=True)
+def isolated(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Fresh database and memory cache per test, Gemini marked up, and no real API keys. A file
+    database, so the cache's worker threads each get their own connection, as with Postgres."""
+    engine = create_engine(f"sqlite:///{tmp_path / 'test.db'}")
     Base.metadata.create_all(engine)
-    factory = sessionmaker(engine, expire_on_commit=False)
-
-    def override() -> Iterator[object]:
-        with factory() as session:
-            yield session
-
-    app.dependency_overrides[get_db] = override
-    yield TestClient(app)
-    app.dependency_overrides.clear()
+    monkeypatch.setattr(db, "SessionLocal", sessionmaker(engine, expire_on_commit=False))
+    monkeypatch.setattr(cache, "_l1", {})
+    monkeypatch.setattr(ai, "_down_until", 0.0)
+    monkeypatch.setattr(ai, "RETRY_AFTER", 0.0)
+    for name in ("foursquare_api_key", "locationiq_api_key", "gemini_api_key", "unsplash_access_key"):
+        monkeypatch.setattr(settings, name, "")
 
 
 @pytest.fixture
-def sign_up(client: TestClient) -> Callable[[str], dict[str, str]]:
-    def make(email: str = "a@example.com") -> dict[str, str]:
-        res = client.post("/api/auth/register", json={"email": email, "password": "password123"})
-        assert res.status_code == 201
-        return {"Authorization": f"Bearer {res.json()['access_token']}"}
-
-    return make
+def client() -> TestClient:
+    return TestClient(app)

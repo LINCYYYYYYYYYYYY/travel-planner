@@ -1,4 +1,13 @@
 # Status
 
+## 2026-12-04: v0.2.0 cleanup: keyed sources only, login app removed
+Removed Overpass, OSRM, Open-Meteo geocoding and the whole login, trips, share and Nominatim app (routers, models, deps, security, schemas, tests, and the bcrypt, pyjwt and email-validator deps). The `users`, `trips`, `stops` and `expenses` tables stay untouched in Postgres. `JWT_SECRET` is no longer required. Foursquare failing or missing its key is now a 502 ("Place data is unavailable right now, try again shortly."). Added caching for Wikipedia (7 d), weather (3 h) and road distance (7 d), a 75 s Gemini down window, one retry on 503, a 3.5 s price wait that fills the cache in the background, Unsplash credits on sights, and stricter sight filtering and scoring ("Pushkar" and the Calicut hotel are gone from Jaipur). Live check, Chennai to Goa, Ooty and Jaipur, cold: transport 1.6 to 3.5 s, stays 1.0 to 3.5 s, places 3.9 to 4.5 s, brief 7 to 11 s, hero under 0.9 s, suggest 0.5 to 1 s. Warm: everything 0.01 s or less except places at 0.6 to 1.5 s. 49 backend tests pass.
+
+## 2026-12-04: v0.2.0 keyed sources, AI brief and price check (work in progress)
+Planner backend now uses optional keys, each falling back to the free path. LocationIQ handles suggest and road distance, Foursquare handles stays and sights (three searches at once), Unsplash supplies the hero and missing sight photos, and Gemini writes the new `/api/plan/brief` and checks prices (`ai_priced`). Also new: `/api/plan/hero`, a Postgres `api_cache` table behind the memory cache, the brief in the PDF, and a short Maps link in the PDF. Live check, Chennai to Goa, Munnar and Jaipur: cold stays 2 to 5 s, places 3 s, brief 1 to 8 s, transport 1 to 8 s. Cached: stays and suggest under 0.02 s, transport about 0.5 s. Gemini `gemini-3.5-flash-lite` sometimes answers 503 or times out (then source `none` or table prices); `gemini-3.5-flash` once took 182 s, so it is not the default. Foursquare premium fields have no credits. 57 backend tests pass, offline.
+
+## 2026-12-03: v0.2.0 (work in progress)
+Built the guided India planner backend: no login, prices in INR, `/api/plan/*` for suggest, transport, stays, places, finalize and PDF. Data comes from free services (Open-Meteo, OSRM, Overpass, Wikipedia). Checked live with Chennai to Panjim, and all six endpoints returned real data. Overpass now falls back from overpass-api.de to maps.mail.ru. Open issue: Open-Meteo geocoding has no states or regions, so "goa" only finds villages named Goa, not Goa state. The frontend is in progress.
+
 ## 2026-11-30: v0.1.0
 Built auth, trips, day-by-day stops, map, place search, weather, budget and share links. Runs with Docker Compose.
